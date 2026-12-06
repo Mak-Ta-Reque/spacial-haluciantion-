@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CropGround: How Much Visual Evidence Do Vision-Language Models Need?</title>
+<meta name="description" content="CropGround indexes every object-hallucination question by how much of the object is actually visible. Vision-language models need only a few percent of an object to report it, and they hallucinate what lies just outside their view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fcfcfa; --fg:#1d1d1f; --muted:#5f6368; --rule:#e3e3df; --accent:#1f5fa8; --accent2:#c4561d;
+  --card:#f4f4f0; --code:#f0f0ec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151617; --fg:#e8e8e6; --muted:#a0a3a7; --rule:#2c2e30; --accent:#7fb0ea; --accent2:#f0955c;
+    --card:#1d1f21; --code:#222427;
+  }
+  :root:not([data-theme="light"]) figure img{background:#fff;border-radius:6px}
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Source Serif 4",Georgia,serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.wide{max-width:1040px;margin:0 auto;padding:0 16px}
+header.hero{padding:72px 0 28px;border-bottom:1px solid var(--rule)}
+.kicker{font-family:Inter,sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:2.35rem;line-height:1.15;margin:.35em 0 .35em;font-weight:600;letter-spacing:-.01em}
+.dek{font-size:1.2rem;color:var(--muted);margin:0 0 1.2em}
+.meta{font-family:Inter,sans-serif;font-size:.78rem;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.meta a{color:var(--muted)}
+h2{font-size:1.55rem;margin:2.2em 0 .5em;font-weight:600;letter-spacing:-.005em}
+h3{font-family:Inter,sans-serif;font-size:1rem;margin:1.8em 0 .3em;font-weight:600}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.tldr{background:var(--card);border-left:3px solid var(--accent);padding:18px 22px;margin:32px 0;border-radius:0 6px 6px 0}
+.tldr b{font-family:Inter,sans-serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.tldr ul{margin:.5em 0 0;padding-left:1.1em}
+.tldr li{margin:.25em 0}
+figure{margin:2.2em 0}
+figure img{width:100%;height:auto;display:block}
+figcaption{font-family:Inter,sans-serif;font-size:.8rem;line-height:1.5;color:var(--muted);margin-top:.7em}
+figcaption b{color:var(--fg)}
+.finding{display:flex;gap:14px;align-items:baseline;margin-top:2.4em}
+.finding .n{font-family:Inter,sans-serif;font-weight:600;font-size:.8rem;color:#fff;background:var(--accent);border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.finding h3{margin:0;font-size:1.12rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border-radius:8px;padding:14px 16px}
+.stat .v{font-family:Inter,sans-serif;font-size:1.55rem;font-weight:600;color:var(--accent);line-height:1.1}
+.stat .l{font-family:Inter,sans-serif;font-size:.74rem;color:var(--muted);margin-top:4px;line-height:1.35}
+table{width:100%;border-collapse:collapse;font-family:Inter,sans-serif;font-size:.8rem;margin:1.4em 0}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.tbl{overflow-x:auto}
+.note{font-family:Inter,sans-serif;font-size:.76rem;color:var(--muted)}
+blockquote{margin:1.6em 0;padding:0 0 0 18px;border-left:2px solid var(--accent2);color:var(--fg);font-style:italic}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:.78rem;line-height:1.5}
+.toc{font-family:Inter,sans-serif;font-size:.8rem;margin:24px 0 0;color:var(--muted)}
+.toc a{color:var(--muted);text-decoration:none;margin-right:14px;white-space:nowrap}
+.toc a:hover{color:var(--accent)}
+footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font-family:Inter,sans-serif;font-size:.78rem;color:var(--muted)}
+@media (max-width:600px){html{font-size:17px}h1{font-size:1.85rem}header.hero{padding-top:44px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Research · Vision-language models · Hallucination</div>
+    <h1>How much of an object must a vision-language model see before it stops hallucinating?</h1>
+    <p class="dek">We built <b>CropGround</b>, a benchmark that indexes every hallucination question by how much of the object is actually visible. Models need only a few percent of an object to report it, and their false reports come from the scene just outside their view.</p>
+    <div class="meta">
+      <span>Benchmark: COCO · ADE20K · ADE20K-HR</span>
+      <span>13 models (3B–72B open + 3 proprietary)</span>
+      <span>December 2026</span>
+    </div>
+    <nav class="toc">
+      <a href="#why">Why</a><a href="#benchmark">Benchmark</a><a href="#f1">Evidence threshold</a><a href="#f2">Nearest perspective</a><a href="#f3">Look-alikes</a><a href="#controls">What it is not</a><a href="#ai">Humans &amp; AI</a><a href="#significance">Significance</a><a href="#limits">Limitations</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="tldr">
+  <b>TL;DR</b>
+  <ul>
+    <li>Models report an object once about <b>2.5–19%</b> of it is visible, but reliable (90%) recall needs <b>26–88%</b> — and on dense scenes most models never get there.</li>
+    <li>False reports come from <b>the scene around the view</b>: objects just outside the crop are affirmed far more often than random absent objects, and more so the closer they are (<b>20/21</b> model–dataset pairs).</li>
+    <li>In dense scenes, models affirm <b>look-alikes</b> of what they see — and <b>more</b> so the more of the scene they see.</li>
+    <li>This is <b>not</b> explained by class priors, question wording, input resolution or model scale, and the models' own confidence does not flag it.</li>
+  </ul>
+</div>
+
+<figure class="wide-fig">
+  <img src="figures/teaser.png" alt="A living-room photo with a crop window; the crop shows a vase and an armchair; all ten models say there is a sofa, which lies 10 px outside the crop.">
+  <figcaption><b>Figure 1.</b> One real example from ADE20K. (a) The photo, the crop window a model is shown (blue) and the box of the sofa (dashed), whose mask lies entirely outside the crop. (b) What the model sees: a vase and an armchair. (c) All ten open models affirm the sofa they cannot see — they complete the living room — while none affirms an absent basket or painting.</figcaption>
+</figure>
+
+<h2 id="why">Why visibility matters</h2>
+<p>Large vision-language models (VLMs) still describe objects that are not in the image. The standard way to measure this — asking <i>“Is there a chair in the image?”</i> on whole photos (POPE), or checking caption mentions against annotations (CHAIR) — treats an object as either present or absent.</p>
+<p>But models increasingly see <i>parts</i> of scenes: a crop of a larger photo, a tile of a high-resolution image, a zoomed region chosen by a visual-search method, a robot's field of view. Two questions then become central, and whole-image benchmarks cannot answer either:</p>
+<blockquote>How much of an object must be visible before a model reports it? And does the model report what lies just beyond the edge of its view?</blockquote>
+
+<h2 id="benchmark">The CropGround benchmark</h2>
+<p>For every crop we compute, from exhaustive instance masks, the fraction <i>c</i> of each object's mask that falls inside the crop, and label every object of the photo as <b>visible</b> (with its coverage), a <b>sliver</b>, <b>cropped out</b> (in the photo, zero pixels in the crop, with its distance to the crop), or <b>absent</b>. Crops are sampled so that every 10% coverage bin is equally populated — low-visibility objects are as common as fully visible ones.</p>
+<p>On these crops we pose the established hallucination tasks plus two new ones:</p>
+<ul>
+  <li><b>CG-POPE</b> — yes/no existence questions with five negative types: POPE's random, popular and adversarial, plus <i>confusable</i> (same supercategory as a visible object) and <i>cropped-out</i> (in the photo, outside the crop).</li>
+  <li><b>CG-PotHal</b> — one question for every object that is in the photo but outside the crop: “potential hallucinations”.</li>
+  <li><b>CG-AMBER relations</b>, <b>CG-CHAIR captions</b>, and <b>CG-Ground</b>, which asks for a bounding box with every answer so each error can be traced to what the model looked at.</li>
+</ul>
+
+<div class="stats">
+  <div class="stat"><div class="v">8,080</div><div class="l">crops from COCO, ADE20K and ADE20K at full resolution</div></div>
+  <div class="stat"><div class="v">126k</div><div class="l">yes/no questions per model, plus captions and grounding</div></div>
+  <div class="stat"><div class="v">13</div><div class="l">models: 10 open (3B–72B) and 3 proprietary</div></div>
+  <div class="stat"><div class="v">642</div><div class="l">items for a human study that doubles as a label audit</div></div>
+</div>
+
+<p class="note">Thresholds are model-free (isotonic recall curves), all intervals are 95% bootstrap intervals that resample images, and every comparison is paired on the same crops. Counts such as “20/21” refer to the seven 3B–8B models on three datasets.</p>
+
+<div class="finding" id="f1"><span class="n">1</span><h3>A small threshold for detection, a large one for reliability</h3></div>
+<p>Recall rises steeply with the first few percent of visible object and then only slowly. Half of all objects are reported once <b>2.5–19%</b> of their mask is visible. Reliable detection is a different matter: 90% recall needs <b>26–88%</b> visibility where it is reached at all, and on the densely labelled ADE20K most models never reach it — not even for objects that lie entirely inside the crop.</p>
+<figure>
+  <img src="figures/recall_vs_coverage.png" alt="Recall versus visible fraction for ten models on three datasets.">
+  <figcaption><b>Figure 2.</b> Recall per 5% bin of the queried object's visible fraction. Dotted lines mark 50% and 90% recall.</figcaption>
+</figure>
+<p>Surprisingly, <b>larger models need more evidence, not less</b>: the 32B and 72B models reach 50% recall only at 6–19% visibility, and Qwen2.5-VL-72B needs 19% of an ADE20K object. Larger models are more conservative overall — they say “yes” less often both to absent and to barely visible objects.</p>
+<p>The aggregate metrics hide all of this: in standard POPE terms the same models look strong on random negatives (accuracy 0.80–0.93), but with CropGround's cropped-out and confusable negatives accuracy drops by up to 0.12 and several models answer “yes” to more than half of all questions.</p>
+
+<div class="finding" id="f2"><span class="n">2</span><h3>Hallucination from the nearest perspective</h3></div>
+<p>Objects that are in the photo but outside the crop are affirmed far more often than random absent objects — in every model–dataset pair. And the closer they lie to the crop border, the more often they are affirmed: objects within 16 px are affirmed more than objects more than 128 px away in <b>20 of 21</b> pairs (+0.04 to +0.13), and in 8 of 9 pairs for the 32B/72B models.</p>
+<figure>
+  <img src="figures/distance.png" alt="Probability of yes for out-of-view objects by distance to the crop.">
+  <figcaption><b>Figure 3.</b> P(yes) for objects that are in the photo but outside the crop, by their distance to the crop border.</figcaption>
+</figure>
+<p>A regression over all such questions shows the profile of a <i>plausible scene completion</i>, not of a random error: closeness raises the odds of a false “yes” in every pair, co-occurrence with the visible objects raises it on COCO, and belonging to the same category as the main visible object raises it on both ADE runs.</p>
+
+<div class="finding" id="f3"><span class="n">3</span><h3>More context, more look-alikes</h3></div>
+<p>A natural expectation is that models hallucinate most when they see least. For context-driven errors it is the opposite. In densely labelled scenes the hardest negatives are absent objects of the same kind as a visible one — and they are affirmed <b>+0.08 to +0.18 more often</b> when the scene's main object is mostly visible than when it is barely visible (14/14 pairs; 6/6 for the large models). When asked for a box, models point at the visible look-alike in 43–65% of these errors (van → car, window → curtain).</p>
+<figure>
+  <img src="figures/anchor_confusable.png" alt="False yes for look-alike objects rises with anchor visibility on ADE20K.">
+  <figcaption><b>Figure 4.</b> P(yes) for absent look-alikes by the visible fraction of the crop's main (anchor) object. The rise appears on the densely labelled ADE20K runs and not on COCO.</figcaption>
+</figure>
+
+<h3>Relations and captions behave differently</h3>
+<p>For spatial relations between partially visible objects (touching, left of, above), models answer from the visible parts: when the visible relation differs from the full-object relation, they are not worse. And in captions, only <b>9–24%</b> of invented objects are things just outside the crop; most are nowhere in the photo. Captions and yes/no answers fail on different objects — a benchmark using only one format misses the other.</p>
+<figure>
+  <img src="figures/relations.png" alt="Relation accuracy versus visibility of the less-visible object.">
+  <figcaption><b>Figure 5.</b> Accuracy of relation questions by the visible fraction of the less-visible object of the pair: a modest rise, and no sign of completing hidden parts.</figcaption>
+</figure>
+
+<h2 id="controls">What the effect is not</h2>
+<ul>
+  <li><b>Not class priors.</b> On a uniform gray image no model says “yes” to anything, and with the class held fixed the distance effect holds in 21/21 pairs and the look-alike rise in 14/14.</li>
+  <li><b>Not the question wording.</b> Telling models explicitly that the picture is a cut-out and not to guess beyond its edges changes the strongest models by at most 0.03; the distance effect survives in 18/21 pairs.</li>
+  <li><b>Not input resolution.</b> Resizing every crop to 448 px changes no rate by more than 0.03.</li>
+  <li><b>Not model scale.</b> A 10× larger model lowers the rate of false reports but not where they come from.</li>
+</ul>
+
+<h2 id="ai">Humans and AI models on the same items</h2>
+<p>We gave 642 items — identical pictures and identical instructions to those shown to crowd workers — to every open model and to three proprietary models (Claude Opus, Sonnet and Haiku 5.5), each in a fresh session with no tools or context. The proprietary models are more selective but not immune, and their caution does not depend on being told that the picture is a crop.</p>
+<div class="tbl">
+<table>
+  <thead><tr><th>Model</th><th>Recall</th><th>False “yes”</th><th>False “yes”, cropped-out</th><th>Hallucinations rated 4–5 / 5</th></tr></thead>
+  <tbody>
+    <tr><td>Claude Opus 5.5</td><td>0.83</td><td>0.13</td><td>0.17</td><td>29%</td></tr>
+    <tr><td>Claude Sonnet 5.5</td><td>0.79</td><td>0.10</td><td>0.13</td><td>50%</td></tr>
+    <tr><td>Claude Haiku 5.5</td><td>0.68</td><td>0.08</td><td>0.13</td><td>53%</td></tr>
+    <tr><td>Qwen3-VL-32B</td><td>0.81</td><td>0.13</td><td>0.17</td><td>83%</td></tr>
+    <tr><td>Qwen2.5-VL-72B</td><td>0.72</td><td>0.12</td><td>0.10</td><td>91%</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>Confidence does not help.</b> Asked how sure they are, most models rate their hallucinations as confidently as their correct answers; several rate 83–100% of their false reports 4 or 5 out of 5. Human ratings on the same items are being collected; they will separate what is perceptually impossible from what is genuinely hallucinated, and audit suspected label errors.</p>
+
+<h2 id="significance">Why this matters</h2>
+<p><b>Two regimes of hallucination.</b> Whole-image benchmarks report one hallucination rate per model. CropGround shows that this rate mixes two regimes with different causes: a <i>low-evidence regime</i>, where models miss what is barely visible, and a <i>context regime</i>, where they report what plausibly continues the scene they see. The second grows with the evidence the model <i>does</i> have, so it cannot be fixed by showing more of the queried object — and it is invisible to benchmarks that never vary visibility.</p>
+<p><b>For systems that look at parts of images</b> — visual search, high-resolution tiling, embodied agents — a confident “yes” about an object near the edge of the view, or about a typical companion of what is visible, deserves a second look at a wider view. The model's own confidence will not prompt it, and asking for a bounding box does not reliably catch it.</p>
+<p><b>For benchmark design</b>, three lessons carry over: report thresholds that do not depend on a parametric fit (a logistic curve misplaces the 50% point here by a factor of two to four); use both existence questions and captions, since they fail on different objects; and pair every hallucination rate with evidence on label quality.</p>
+
+<h2 id="limits">Limitations</h2>
+<p>Crop-level ground truth inherits dataset annotations: COCO is sparsely labelled, ADE20K has ambiguous classes (window, light, pole), and objects a few pixels from the crop border may have unlabelled pixels inside it. We mitigate this with dense labels, grounding boxes and a human audit that is in progress. Proprietary models were evaluated only on the 642-item subset through their default interfaces. The benchmark covers natural photographs and square crops, not documents, video or reasoning-heavy questions.</p>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>CropGround: a crop-level benchmark for object hallucination in vision-language models. Benchmark, code and model outputs will be released with the paper. Images are referenced by their COCO and ADE20K identifiers and are not redistributed.</p>
+  </div>
+</footer>
+
+</body>
+</html>
