@@ -180,19 +180,18 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
 </div>
 
 <div class="ex">
-<figure style="margin:0"><img src="figures/example_nearfar.png" alt="A child's bedroom; a curtain 8 px outside the crop is affirmed by all models; a chair 147 px away by none."></figure>
+<figure style="margin:0"><img src="figures/example_nearfar.png" alt="A bedroom; the crop shows dark wooden furniture by a door; a mirror 15 px outside the crop is affirmed by 8 of 10 models, a ceiling fan 173 px away by none."></figure>
 <div class="read">
-<p><span class="lbl">What it shows</span>Two objects of the same photo, both outside the crop. The curtain, 8 px beyond the border, is affirmed by all ten models; the chair, 147 px away, by none.</p>
-<p><span class="lbl">How to read it</span>This is the nearest-perspective effect of Figure 3 in a single crop: the closer an unseen object is to the view, the more readily models “complete” it.</p>
-<p><span class="lbl warn">Caveat</span>The bed canopy inside the crop is curtain-like fabric, so part of this answer may be a look-alike confusion. Near-border cases like this are among the items checked in the human audit.</p>
+<p><span class="lbl">What it shows</span>Two objects of the same photo, both outside the crop. The crop shows dark wooden furniture next to a door — nothing reflective. A mirror 15 px beyond the border is affirmed by 8 of 10 models; the ceiling fan, 173 px away, by none.</p>
+<p><span class="lbl">How to read it</span>This is the nearest-perspective effect of Figure 3 in a single crop: a mirror is a typical companion of bedroom furniture, and the closer such an unseen object is to the view, the more readily models “complete” it.</p>
 </div>
 </div>
 
 <div class="ex">
-<figure style="margin:0"><img src="figures/example_lookalike.png" alt="A bedroom with a fully visible cushion; all models also say there is a pillow, which is labelled absent."></figure>
+<figure style="margin:0"><img src="figures/example_lookalike.png" alt="A station hall; a person pulls a rolling suitcase; all models report the suitcase and 9 of 10 also report a handbag, which is absent."></figure>
 <div class="read">
-<p><span class="lbl">What it shows</span>A fully visible cushion; all ten models also affirm a “pillow”, which the labels say is absent, and none affirms an absent person.</p>
-<p><span class="lbl warn">Why it is not clean</span>“Pillow” and “cushion” are near-synonyms, and a careful person might also say yes. This is less a hallucination than a limit of the label vocabulary — the reason CropGround reports look-alike results mainly as <i>trends</i> (the rise with anchor visibility in Figure 4, paired on the same crops) rather than as absolute error rates, and the reason suspected label errors go to human raters.</p>
+<p><span class="lbl">What it shows</span>A person pulls a rolling suitcase through a station hall. All ten models correctly report the suitcase — and nine of them also report a <i>handbag</i>, which is not in the photo. None reports an absent sandwich.</p>
+<p><span class="lbl">How to read it</span>The handbag is a different object of the same kind (bags) as the clearly visible suitcase. Seeing one member of a category makes models report its siblings — the look-alike effect of Figure 4, which grows the more of the anchor object is visible.</p>
 </div>
 </div>
 
