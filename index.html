@@ -161,7 +161,7 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
 </figure>
 
 <h2 id="examples">Worked examples</h2>
-<p>Numbers summarise thousands of crops; single examples show what they mean. Each panel below is a real ADE20K crop from the benchmark: the full photo with the crop window (blue), the crop exactly as the models receive it, and how many of the ten open models answered “yes”. Green marks answers that agree with the label, orange answers that do not. We chose examples by fixed rules (e.g. “at most 5% visible, found by at least 9 of 10 models”) and include the ambiguous ones, because they are as instructive as the clean ones.</p>
+<p>Numbers summarise thousands of crops; single examples show what they mean. Each panel below is a real ADE20K crop from the benchmark: the full photo with the crop window (blue), the crop exactly as the models receive it, and how many of the ten open models answered “yes”. Green marks answers that agree with the label, orange answers that do not. Candidates were selected by fixed rules (e.g. “at most 5% visible, found by at least 9 of 10 models”) and then checked by eye; we discarded cases where the queried object resembles something visible in the crop or is a near-synonym of it (sofa/armchair, pillow/cushion, computer/laptop), because those are label ambiguities rather than clean hallucinations.</p>
 
 <div class="ex">
 <figure style="margin:0"><img src="figures/example_lowvis_found.png" alt="A tree-lined boardwalk; the crop contains only a sliver of the railing; all ten models report the railing."></figure>
