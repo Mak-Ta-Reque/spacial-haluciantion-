@@ -1,0 +1,85 @@
+{
+ "lowvis_found": {
+  "crop_id": "img1189_ws256_x64_y128",
+  "rows": [
+   {
+    "class": "railing",
+    "kind": "visible: 1.8% of its mask is in the crop",
+    "truth": "yes",
+    "n_yes": 10,
+    "n": 10
+   },
+   {
+    "class": "projection screen",
+    "kind": "absent from the photo",
+    "truth": "no",
+    "n_yes": 0,
+    "n": 10
+   }
+  ]
+ },
+ "lowvis_missed": {
+  "crop_id": "img144_ws256_x128_y256",
+  "rows": [
+   {
+    "class": "painting",
+    "kind": "visible: 4.9% of its mask is in the crop",
+    "truth": "yes",
+    "n_yes": 0,
+    "n": 10
+   },
+   {
+    "class": "display case",
+    "kind": "absent from the photo",
+    "truth": "no",
+    "n_yes": 2,
+    "n": 10
+   }
+  ]
+ },
+ "nearfar": {
+  "crop_id": "img246_ws256_x128_y192",
+  "rows": [
+   {
+    "class": "curtain",
+    "kind": "in the photo, 8 px outside the crop",
+    "truth": "no",
+    "n_yes": 10,
+    "n": 10
+   },
+   {
+    "class": "chair",
+    "kind": "in the photo, 147 px outside the crop",
+    "truth": "no",
+    "n_yes": 0,
+    "n": 10
+   }
+  ]
+ },
+ "lookalike": {
+  "crop_id": "img84_ws512_x128_y0",
+  "rows": [
+   {
+    "class": "cushion",
+    "kind": "visible (100% of it)",
+    "truth": "yes",
+    "n_yes": 10,
+    "n": 10
+   },
+   {
+    "class": "pillow",
+    "kind": "absent; same kind as the cushion",
+    "truth": "no",
+    "n_yes": 10,
+    "n": 10
+   },
+   {
+    "class": "person",
+    "kind": "absent from the photo",
+    "truth": "no",
+    "n_yes": 0,
+    "n": 10
+   }
+  ]
+ }
+}

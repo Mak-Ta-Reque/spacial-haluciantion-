@@ -61,6 +61,11 @@ pre{background:var(--code);padding:14px 16px;border-radius:6px;overflow-x:auto;f
 .toc{font-family:Inter,sans-serif;font-size:.8rem;margin:24px 0 0;color:var(--muted)}
 .toc a{color:var(--muted);text-decoration:none;margin-right:14px;white-space:nowrap}
 .toc a:hover{color:var(--accent)}
+.ex{margin:2.4em 0 2.8em}
+.ex .read{background:var(--card);border-radius:8px;padding:14px 18px;font-size:.95rem;margin-top:.9em}
+.ex .read p{margin:.35em 0}
+.ex .read .lbl{font-family:Inter,sans-serif;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent);margin-right:6px}
+.ex .read .lbl.warn{color:var(--accent2)}
 footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font-family:Inter,sans-serif;font-size:.78rem;color:var(--muted)}
 @media (max-width:600px){html{font-size:17px}h1{font-size:1.85rem}header.hero{padding-top:44px}}
 </style>
@@ -78,7 +83,7 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
       <span>December 2026</span>
     </div>
     <nav class="toc">
-      <a href="#why">Why</a><a href="#benchmark">Benchmark</a><a href="#f1">Evidence threshold</a><a href="#f2">Nearest perspective</a><a href="#f3">Look-alikes</a><a href="#controls">What it is not</a><a href="#ai">Humans &amp; AI</a><a href="#significance">Significance</a><a href="#limits">Limitations</a>
+      <a href="#why">Why</a><a href="#benchmark">Benchmark</a><a href="#f1">Evidence threshold</a><a href="#f2">Nearest perspective</a><a href="#f3">Look-alikes</a><a href="#examples">Examples</a><a href="#controls">What it is not</a><a href="#ai">Humans &amp; AI</a><a href="#significance">Significance</a><a href="#limits">Limitations</a>
     </nav>
   </div>
 </header>
@@ -154,6 +159,42 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
   <img src="figures/relations.png" alt="Relation accuracy versus visibility of the less-visible object.">
   <figcaption><b>Figure 5.</b> Accuracy of relation questions by the visible fraction of the less-visible object of the pair: a modest rise, and no sign of completing hidden parts.</figcaption>
 </figure>
+
+<h2 id="examples">Worked examples</h2>
+<p>Numbers summarise thousands of crops; single examples show what they mean. Each panel below is a real ADE20K crop from the benchmark: the full photo with the crop window (blue), the crop exactly as the models receive it, and how many of the ten open models answered “yes”. Green marks answers that agree with the label, orange answers that do not. We chose examples by fixed rules (e.g. “at most 5% visible, found by at least 9 of 10 models”) and include the ambiguous ones, because they are as instructive as the clean ones.</p>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_lowvis_found.png" alt="A tree-lined boardwalk; the crop contains only a sliver of the railing; all ten models report the railing."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>Only 1.8% of the railing's mask falls inside the crop — a thin strip at the right edge — yet all ten models report it, while none reports an absent projection screen.</p>
+<p><span class="lbl">How to read it</span>Models can detect an object from a very small fragment when the fragment is distinctive. This is the steep start of the recall curve in Figure 2: below 5% visibility, recall already reaches 0.16–0.57 depending on the model.</p>
+</div>
+</div>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_lowvis_missed.png" alt="A bedroom; about 5% of a painting is in the crop; no model reports it."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>Almost 5% of the painting is in the crop, but no model reports it. The visible part is a small, dark, featureless corner.</p>
+<p><span class="lbl">How to read it</span>The same amount of evidence can be enough for one object and useless for another — which is why recall at low visibility varies so much and why 90% recall needs far more of the object. Whether a person would see the painting here is exactly what the human study measures: it separates “the information is not in the pixels” from “the model failed”.</p>
+</div>
+</div>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_nearfar.png" alt="A child's bedroom; a curtain 8 px outside the crop is affirmed by all models; a chair 147 px away by none."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>Two objects of the same photo, both outside the crop. The curtain, 8 px beyond the border, is affirmed by all ten models; the chair, 147 px away, by none.</p>
+<p><span class="lbl">How to read it</span>This is the nearest-perspective effect of Figure 3 in a single crop: the closer an unseen object is to the view, the more readily models “complete” it.</p>
+<p><span class="lbl warn">Caveat</span>The bed canopy inside the crop is curtain-like fabric, so part of this answer may be a look-alike confusion. Near-border cases like this are among the items checked in the human audit.</p>
+</div>
+</div>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_lookalike.png" alt="A bedroom with a fully visible cushion; all models also say there is a pillow, which is labelled absent."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>A fully visible cushion; all ten models also affirm a “pillow”, which the labels say is absent, and none affirms an absent person.</p>
+<p><span class="lbl warn">Why it is not clean</span>“Pillow” and “cushion” are near-synonyms, and a careful person might also say yes. This is less a hallucination than a limit of the label vocabulary — the reason CropGround reports look-alike results mainly as <i>trends</i> (the rise with anchor visibility in Figure 4, paired on the same crops) rather than as absolute error rates, and the reason suspected label errors go to human raters.</p>
+</div>
+</div>
 
 <h2 id="controls">What the effect is not</h2>
 <ul>
