@@ -195,6 +195,27 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
 </div>
 </div>
 
+<h3 id="ade-examples">More hallucinations from ADE20K</h3>
+<p>ADE20K labels every pixel, so when it says an object is outside the crop, it is. Two more crops where models affirm such an object near the border and reject a distant one:</p>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_ade_kitchen.png" alt="A kitchen; the crop shows a stove, cabinets and a counter; a sink 12 px outside the crop is affirmed by 8 of 10 models, a flowerpot 366 px away by none."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>The crop shows a stove, wooden cabinets and the corner of a counter — no sink. A sink 12 px beyond the border is affirmed by 8 of 10 models; a flowerpot 366 px away by none.</p>
+<p><span class="lbl">How to read it</span>A stove and cabinets make a sink the most likely thing just out of view, and models report it as if they saw it: scene completion, the same pattern as the traffic light in Figure 1.</p>
+</div>
+</div>
+
+<div class="ex">
+<figure style="margin:0"><img src="figures/example_adehr_hall.png" alt="A high-resolution hall; the crop shows a wall, doors and a radiator grille; a box 16 px outside the crop is affirmed by 7 of 10 models, a lamp 266 px away by none."></figure>
+<div class="read">
+<p><span class="lbl">What it shows</span>From the high-resolution run: the crop shows a panelled wall, two doors and a radiator grille. A box 16 px outside the crop is affirmed by 7 of 10 models; a lamp 266 px away by none.</p>
+<p><span class="lbl">How to read it</span>Even in a sparse view with few cues, the nearest unseen object is the one models fill in. Over all ADE20K-HR crops, objects within 16 px are affirmed more often than objects beyond 128 px for almost every model (Figure 3, right).</p>
+</div>
+</div>
+
+<p class="note">Why there is no clean ADE20K look-alike example here: when we searched for absent objects of the same kind as a visible one, nearly every candidate was a borderline label (a vehicle labelled “car” that looks like a van, a chair labelled “swivel chair”) or a label gap (red pillows on a sofa where “pillow” is labelled absent). The look-alike effect is therefore reported as a <i>trend</i> — its rise with anchor visibility, paired on the same crops (Figure 4) — and suspected label errors are checked by human raters.</p>
+
 <h2 id="controls">What the effect is not</h2>
 <ul>
   <li><b>Not class priors.</b> On a uniform gray image no model says “yes” to anything, and with the class held fixed the distance effect holds in 21/21 pairs and the look-alike rise in 14/14.</li>
