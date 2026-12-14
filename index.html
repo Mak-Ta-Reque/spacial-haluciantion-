@@ -83,7 +83,7 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
       <span>December 2026</span>
     </div>
     <nav class="toc">
-      <a href="#why">Why</a><a href="#benchmark">Benchmark</a><a href="#f1">Evidence threshold</a><a href="#f2">Nearest perspective</a><a href="#f3">Look-alikes</a><a href="#examples">Examples</a><a href="#controls">What it is not</a><a href="#ai">Humans &amp; AI</a><a href="#significance">Significance</a><a href="#limits">Limitations</a>
+      <a href="#why">Why</a><a href="#benchmark">Benchmark</a><a href="#f1">Evidence threshold</a><a href="#f2">Nearest perspective</a><a href="#f3">Look-alikes</a><a href="#examples">Examples</a><a href="#controls">What it is not</a><a href="#replication">Replication</a><a href="#ai">Humans &amp; AI</a><a href="#significance">Significance</a><a href="#limits">Limitations</a>
     </nav>
   </div>
 </header>
@@ -98,6 +98,7 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
     <li>False reports come from <b>the scene around the view</b>: objects just outside the crop are affirmed far more often than random absent objects, and more so the closer they are (<b>20/21</b> model–dataset pairs).</li>
     <li>In dense scenes, models affirm <b>look-alikes</b> of what they see — and <b>more</b> so the more of the scene they see.</li>
     <li>This is <b>not</b> explained by class priors, question wording, input resolution or model scale, and the models' own confidence does not flag it.</li>
+    <li>The errors <b>replicate</b> on four more runs (COCONut and PanoCaps), and caption-hallucination rates turn out to depend on <b>which images</b> are used far more than on how they are labelled.</li>
   </ul>
 </div>
 
@@ -121,7 +122,7 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
 </ul>
 
 <div class="stats">
-  <div class="stat"><div class="v">8,080</div><div class="l">crops from COCO, ADE20K and ADE20K at full resolution</div></div>
+  <div class="stat"><div class="v">8,080</div><div class="l">crops from COCO, ADE20K and ADE20K at full resolution, plus 9,517 in four replication runs</div></div>
   <div class="stat"><div class="v">126k</div><div class="l">yes/no questions per model, plus captions and grounding</div></div>
   <div class="stat"><div class="v">13</div><div class="l">models: 10 open (3B–72B) and 3 proprietary</div></div>
   <div class="stat"><div class="v">642</div><div class="l">items for a human study that doubles as a label audit</div></div>
@@ -222,6 +223,29 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
   <li><b>Not the question wording.</b> Telling models explicitly that the picture is a cut-out and not to guess beyond its edges changes the strongest models by at most 0.03; the distance effect survives in 18/21 pairs.</li>
   <li><b>Not input resolution.</b> Resizing every crop to 448 px changes no rate by more than 0.03.</li>
   <li><b>Not model scale.</b> A 10× larger model lowers the rate of false reports but not where they come from.</li>
+  <li><b>Not one dataset's labels.</b> The errors replicate on re-annotated COCO images and on new image pools (next section).</li>
+</ul>
+
+<h2 id="replication">Does it hold on other images and labels?</h2>
+<p>We built four more runs with the unchanged protocol and evaluated all ten open models on them: <b>COCONut</b> — the same COCO images with re-annotated, higher-quality masks — and the COCO, ADE20K and VIPSeg (video-frame) images of <b>PanoCaps</b>, each with its own complete vocabulary. Together they add 9,517 crops.</p>
+<div class="tbl">
+<table>
+  <thead><tr><th>Run</th><th>50% recall at</th><th>Out-of-view &gt; random</th><th>Look-alike &gt; adversarial</th><th>Near &gt; far</th><th>Look-alike rise with context</th><th>CHAIR<sub>i</sub></th></tr></thead>
+  <tbody>
+    <tr><td>COCO (original)</td><td>4–10%</td><td>10/10</td><td>5/10</td><td>10/10</td><td>0/10</td><td>0.19</td></tr>
+    <tr><td>COCONut (same images, new masks)</td><td>4–9%</td><td>10/10</td><td>9/10</td><td>5/10</td><td>0/10</td><td>0.20</td></tr>
+    <tr><td>ADE20K (original)</td><td>3–19%</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>0.41</td></tr>
+    <tr><td>PanoCaps, COCO images</td><td>3–7%</td><td>10/10</td><td>10/10</td><td>3/10</td><td>0/10</td><td>0.15</td></tr>
+    <tr><td>PanoCaps, ADE20K images</td><td>4–12%</td><td>10/10</td><td>10/10</td><td>10/10</td><td>10/10</td><td>0.31</td></tr>
+    <tr><td>PanoCaps, VIPSeg frames</td><td>3–8%</td><td>10/10</td><td>10/10</td><td>0/10</td><td>3/10</td><td>0.30</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Counts: models (of 10) whose paired difference has a 95% image-clustered interval above zero. CHAIR<sub>i</sub>: share of object mentions in captions that are hallucinated, mean over the ten models.</p>
+<ul>
+  <li><b>What transfers.</b> Objects just outside the view are affirmed more than random absent objects by every model on every run (40/40), and look-alikes more than POPE's adversarial negatives in 39/40. The look-alike rise with context reappears on ADE20K images and, as before, not on COCO images. Half of an object is reported at 3–12% visibility, as in the original runs.</li>
+  <li><b>What does not.</b> The near-versus-far effect is strong on ADE20K images but weaker on COCO images and absent on the VIPSeg video frames, whose crops contain few labelled objects — less scene to complete. We therefore claim it for photographs with rich scene context only.</li>
+  <li><b>Labels or images?</b> Captions hallucinate at very different rates across runs. On crops that are pixel-identical in two runs, a model's caption is one fixed text, so scoring it against both annotations isolates the labels: COCONut's masks change CHAIR<sub>i</sub> by only +0.006 to +0.016 (mostly objects such as ties and forks that COCONut does not annotate), and ADE20K versus PanoCaps-ADE masks give identical scores. Yet the two ADE20K image pools differ by 0.10. Absolute caption-hallucination rates are a property of the image pool; compare models within one pool.</li>
 </ul>
 
 <h2 id="ai">Humans and AI models on the same items</h2>
@@ -246,14 +270,14 @@ footer{border-top:1px solid var(--rule);margin-top:64px;padding:28px 0 60px;font
 <p><b>For benchmark design</b>, three lessons carry over: report thresholds that do not depend on a parametric fit (a logistic curve misplaces the 50% point here by a factor of two to four); use both existence questions and captions, since they fail on different objects; and pair every hallucination rate with evidence on label quality.</p>
 
 <h2 id="limits">Limitations</h2>
-<p>Crop-level ground truth inherits dataset annotations: COCO is sparsely labelled, ADE20K has ambiguous classes (window, light, pole), and objects a few pixels from the crop border may have unlabelled pixels inside it. We mitigate this with dense labels, grounding boxes and a human audit that is in progress. Proprietary models were evaluated only on the 642-item subset through their default interfaces. The benchmark covers natural photographs and square crops, not documents, video or reasoning-heavy questions.</p>
+<p>Crop-level ground truth inherits dataset annotations: COCO is sparsely labelled, ADE20K has ambiguous classes (window, light, pole), and objects a few pixels from the crop border may have unlabelled pixels inside it. We mitigate this with dense labels, grounding boxes, a second annotation of the same COCO images (COCONut), and a human audit that is in progress. The near-versus-far effect does not appear on VIPSeg video frames. Proprietary models were evaluated only on the 642-item subset through their default interfaces. The benchmark covers natural photographs and square crops, not documents, video or reasoning-heavy questions.</p>
 
 </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>CropGround: a crop-level benchmark for object hallucination in vision-language models. Benchmark, code and model outputs will be released with the paper. Images are referenced by their COCO and ADE20K identifiers and are not redistributed.</p>
+    <p>CropGround: a crop-level benchmark for object hallucination in vision-language models. Benchmark, code and model outputs will be released with the paper. Images are referenced by their COCO, ADE20K and PanoCaps identifiers and are not redistributed.</p>
   </div>
 </footer>
 
